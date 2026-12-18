@@ -51,7 +51,7 @@ button{border:0;border-radius:18px;font:700 17px 'Segoe UI';padding:16px;cursor:
 const PHONE="994773304015"; // <- Aysun-un WhatsApp nömrəsi
 const SVC=[["Manikür","təmiz, səliqəli qayğı",10],["Shellac","davamlı parıltı",15],["Karreksiya","formanın bərpası",20],["Tipsiqaynaq","tips ilə uzatma",25],["Üst forma","gel ilə forma verilir",30,1],["Sadə pedikür","ayaq qayğısı",15],["Spa pedikür","spa + qayğı",20],["Ayaq shellac","ayaq üçün shellac",15]];
 const TON=[["Rose",["#ffd9e4","#f7a8c1","#e9719a","#cf3a72","#a31249"]],["Nude",["#f7e6da","#eccdb6","#dfb497","#cf9a7c","#b98062"]],["Mocha",["#f1e0cf","#d9b99a","#b88a66","#8c5a3c","#5a3322"]],["Lilac",["#efe3fb","#d6bdf2","#b58ae0","#8c58c4","#5f2f96"]],["French",["#fff","#fff1ee","#f9d9d2","#fff","#f4c6bd"]],["Milky white",["#fffdfb","#fbf3ef","#f6e9e4","#fffdfb","#f1dfd8"]],["Chrome",["#f4f4f6","#d5d7de","#b8bcc8","#e8d3c0","#c9956b"]],["Red",["#ffc9c9","#f58a8a","#e03a3a","#b81d2a","#7d0f1c"]],["Burgundy",["#f2c4cf","#d1738c","#a3304f","#7a1a36","#4d0f22"]],["Peach",["#ffe5d6","#ffc9aa","#ffab85","#f48a63","#d9684a"]],["Coral",["#ffd6d0","#ffa89c","#ff7a6b","#e8574a","#c23b30"]],["Baby blue",["#eaf5ff","#c9e4fb","#a2cef5","#74b2ec","#4a8ed6"]],["Sage green",["#eef3e6","#d5e2c5","#b6cc9f","#8fae77","#678a54"]],["Black",["#8a8a8f","#5c5c61","#3a3a3e","#1f1f22","#0b0b0c"]],["Gold glitter",["#fff4d6","#f7e0a0","#ecc86a","#d9a83a","#b8862a"]],["Mən seçə bilmirəm",["#ffd9e4","#f1e0cf","#efe3fb","#fff1ee","#d5e2c5"]]];
-const AZD=["B.","B.e","Ç.a","Çər","C.a","Cümə","Şən"],AZM=["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"];
+const AZD=["B.","B.e","Ç.a","Çər","C.a","Cümə","Şən"],AZF=["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"],AZM=["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"];
 const WD=["B.e","Ç.a","Çər","C.a","Cümə","Şən","Baz"];
 let st=1,sel={svc:new Set(),ton:null,day:null,time:null};
 const $=id=>document.getElementById(id);
@@ -67,7 +67,7 @@ function show(n){st=n;document.querySelectorAll(".step").forEach((e,i)=>e.classL
  const nx=$("nx");nx.classList.toggle("wa",n==4);nx.textContent=n==4?"WhatsApp-da təsdiqlə 💬":"Davam et";
  nx.disabled=(n==1&&!sel.svc.size)||(n==2&&sel.ton==null)||(n==3&&(sel.day==null||!sel.time));
  if(n==4)sum();window.scrollTo({top:240,behavior:"smooth"})}
-function sum(){const dd=days[sel.day];$("sum").innerHTML=`<b>Seçdiyin:</b> ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}<br><b>Ton:</b> ${TON[sel.ton][0]}<br><b>Vaxt:</b> ${dd.getDate()} ${AZM[dd.getMonth()]}, ${sel.time}<div class=tot>≈ ${total()} AZN-dən</div><small>Son qiymət dizayna görə təsdiqlənir</small>`}
+function sum(){const dd=days[sel.day];$("sum").innerHTML=`<b>Seçdiyin:</b> ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}<br><b>Ton:</b> ${TON[sel.ton][0]}<br><b>Vaxt:</b> ${dd.getDate()} ${AZF[dd.getMonth()]}, ${sel.time}<div class=tot>${total()} AZN</div><small>Son qiymət dizayna görə təsdiqlənir</small>`}
 function hearts(){for(let i=0;i<14;i++){const h=document.createElement("div");h.className="heart";h.textContent=["💗","✨","💅","🌸"][i%4];h.style.left=(10+Math.random()*80)+"%";h.style.bottom="70px";h.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(h);setTimeout(()=>h.remove(),2200)}}
 document.addEventListener("click",e=>{const c=e.target.closest(".c,.s,.d,.t");if(!c)return;
  if(c.classList.contains("c")){const i=+c.dataset.i;sel.svc.has(i)?sel.svc.delete(i):sel.svc.add(i);c.classList.toggle("sel")}
@@ -78,7 +78,7 @@ document.addEventListener("click",e=>{const c=e.target.closest(".c,.s,.d,.t");if
 $("bk").onclick=()=>show(st-1);
 $("nx").onclick=()=>{if(st<4)return show(st+1);
  const dd=days[sel.day];const nm=$("nm").value.trim()||"Müştəri";
- const msg=`Salam Aysun! Yazılmaq istəyirəm 💅\nAd: ${nm}\nXidmət: ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}\nTon: ${TON[sel.ton][0]}\nVaxt: ${dd.getDate()} ${AZM[dd.getMonth()]}, ${sel.time}\nTəxmini: ${total()} AZN-dən`;
+ const msg=`Salam Aysun! Yazılmaq istəyirəm 💅\nAd: ${nm}\nXidmət: ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}\nTon: ${TON[sel.ton][0]}\nVaxt: ${dd.getDate()} ${AZF[dd.getMonth()]}, ${sel.time}\nQiymət: ${total()} AZN`;
  hearts();setTimeout(()=>{show(5);window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg),"_blank")},700)};
 // demo for screenshots
 const q=new URLSearchParams(location.search);if(q.get("demo")){sel.svc=new Set([0,2]);sel.ton=0;sel.day=2;sel.time="13:00";
