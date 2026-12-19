@@ -42,12 +42,13 @@ button{border:0;border-radius:18px;font:700 17px 'Segoe UI';padding:16px;cursor:
 <div class="step" id="s1"><h2>Nə istəyirsən?</h2><p class="sub">Bir neçəsini seçə bilərsən</p><div class="cards" id="svc"></div></div>
 <div class="step" id="s2"><h2>Hansı rəng tonu?</h2><p class="sub">Dəqiq dizaynı birlikdə seçəcəyik</p><div class="sw" id="sw"></div></div>
 <div class="step" id="s3"><h2>Nə vaxt gəlirsən?</h2><p class="sub">Gün seç, sonra saat</p><div class="days" id="days"></div><div class="times" id="times"></div></div>
-<div class="step" id="s4"><h2>Səni tanıyaq 💗</h2><p class="sub">Nömrən WhatsApp-da avtomatik görünəcək, Aysun orada təsdiq edəcək</p><input id="nm" placeholder="Adın"><div class="sum" id="sum"></div></div>
+<div class="step" id="s4"><h2>Səni tanıyaq 💗</h2><p class="sub">Aysun səni WhatsApp-da təsdiqləyəcək</p><input id="nm" placeholder="Adın"><input id="ph" placeholder="WhatsApp nömrən (050 123 45 67)" inputmode="tel" style="margin-top:10px"><input id="rf" placeholder="Səni dostun dəvət edib? Adını yaz 🎁 (könüllü)" style="margin-top:10px"><div class="sum" id="sum"></div></div>
 <div class="step" id="s5"><div class="done"><div style="font-size:64px">💅</div><h2>Hazırdır!</h2><p class="sub">WhatsApp açıldı. Mesajı göndər, Aysun tarixi təsdiq edəcək. Çay səni gözləyir ☕</p></div></div>
 
 <div class="foot"><button class="back" id="bk">←</button><button class="next" id="nx">Davam et</button></div>
 </div>
 <script>
+const API="__API__";const MIN=[60,90,120,150,180,60,90,60];
 const PHONE="994773304015"; // <- Aysun-un WhatsApp nömrəsi
 const SVC=[["Manikür","təmiz, səliqəli qayğı",10],["Shellac","davamlı parıltı",15],["Karreksiya","formanın bərpası",20],["Tipsiqaynaq","tips ilə uzatma",25],["Üst forma","gel ilə forma verilir",30,1],["Sadə pedikür","ayaq qayğısı",15],["Spa pedikür","spa + qayğı",20],["Ayaq shellac","ayaq üçün shellac",15]];
 const TON=[["Rose",["#ffd9e4","#f7a8c1","#e9719a","#cf3a72","#a31249"]],["Nude",["#f7e6da","#eccdb6","#dfb497","#cf9a7c","#b98062"]],["Mocha",["#f1e0cf","#d9b99a","#b88a66","#8c5a3c","#5a3322"]],["Lilac",["#efe3fb","#d6bdf2","#b58ae0","#8c58c4","#5f2f96"]],["French",["#fff","#fff1ee","#f9d9d2","#fff","#f4c6bd"]],["Milky white",["#fffdfb","#fbf3ef","#f6e9e4","#fffdfb","#f1dfd8"]],["Chrome",["#f4f4f6","#d5d7de","#b8bcc8","#e8d3c0","#c9956b"]],["Red",["#ffc9c9","#f58a8a","#e03a3a","#b81d2a","#7d0f1c"]],["Burgundy",["#f2c4cf","#d1738c","#a3304f","#7a1a36","#4d0f22"]],["Peach",["#ffe5d6","#ffc9aa","#ffab85","#f48a63","#d9684a"]],["Coral",["#ffd6d0","#ffa89c","#ff7a6b","#e8574a","#c23b30"]],["Baby blue",["#eaf5ff","#c9e4fb","#a2cef5","#74b2ec","#4a8ed6"]],["Sage green",["#eef3e6","#d5e2c5","#b6cc9f","#8fae77","#678a54"]],["Black",["#8a8a8f","#5c5c61","#3a3a3e","#1f1f22","#0b0b0c"]],["Gold glitter",["#fff4d6","#f7e0a0","#ecc86a","#d9a83a","#b8862a"]],["Mən seçə bilmirəm",["#ffd9e4","#f1e0cf","#efe3fb","#fff1ee","#d5e2c5"]]];
@@ -77,8 +78,10 @@ document.addEventListener("click",e=>{const c=e.target.closest(".c,.s,.d,.t");if
  show(st)});
 $("bk").onclick=()=>show(st-1);
 $("nx").onclick=()=>{if(st<4)return show(st+1);
- const dd=days[sel.day];const nm=$("nm").value.trim()||"Müştəri";
- const msg=`Salam Aysun! Yazılmaq istəyirəm 💅\nAd: ${nm}\nXidmət: ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}\nTon: ${TON[sel.ton][0]}\nVaxt: ${dd.getDate()} ${AZF[dd.getMonth()]}, ${sel.time}\nQiymət: ${total()} AZN`;
+ const dd=days[sel.day];const nm=$("nm").value.trim()||"Müştəri";const ph=$("ph").value.replace(/[^\d+]/g,"");if(ph.length<9){$("ph").style.borderColor="#cf3a72";$("ph").focus();return}
+ const msg=`Salam Aysun! Yazılmaq istəyirəm 💅\nAd: ${nm}\nNömrə: ${ph}\n${$("rf").value.trim()?"Dəvət edən: "+$("rf").value.trim()+"\n":""}Xidmət: ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}\nTon: ${TON[sel.ton][0]}\nVaxt: ${dd.getDate()} ${AZF[dd.getMonth()]}, ${sel.time}\nQiymət: ${total()} AZN`;
+ const iso=dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0");
+ if(API&&API[0]=="h")fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"add",date:iso,time:sel.time,name:nm,phone:ph,ref:$("rf").value.trim(),svc:[...sel.svc].map(i=>SVC[i][0]).join(", "),ton:TON[sel.ton][0],col:TON[sel.ton][1][2],price:total(),min:[...sel.svc].reduce((a,i)=>a+MIN[i],0)})}).catch(()=>{});
  hearts();setTimeout(()=>{show(5);window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg),"_blank")},700)};
 // demo for screenshots
 const q=new URLSearchParams(location.search);if(q.get("demo")){sel.svc=new Set([0,2]);sel.ton=0;sel.day=2;sel.time="13:00";
