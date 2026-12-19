@@ -81,8 +81,8 @@ $("nx").onclick=()=>{if(st<4)return show(st+1);
  const dd=days[sel.day];const nm=$("nm").value.trim()||"Müştəri";
  const msg=`Salam Aysun! Yazılmaq istəyirəm 💅\nAd: ${nm}\nXidmət: ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}\nTon: ${TON[sel.ton][0]}\nVaxt: ${dd.getDate()} ${AZF[dd.getMonth()]}, ${sel.time}\nQiymət: ${total()} AZN`;
  const iso=dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0");
- fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"add",date:iso,time:sel.time,name:nm,phone:"",svc:[...sel.svc].map(i=>SVC[i][0]).join(", "),ton:TON[sel.ton][0],col:TON[sel.ton][1][2],price:total(),min:[...sel.svc].reduce((a,i)=>a+MIN[i],0)})}).catch(()=>{});
- hearts();setTimeout(()=>{show(5);window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg),"_blank")},700)};
+ const sent=fetch(API,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"add",date:iso,time:sel.time,name:nm,phone:"",svc:[...sel.svc].map(i=>SVC[i][0]).join(", "),ton:TON[sel.ton][0],col:TON[sel.ton][1][2],price:total(),min:[...sel.svc].reduce((a,i)=>a+MIN[i],0)})}).catch(()=>{});
+ hearts();Promise.race([sent.catch(()=>{}),new Promise(r=>setTimeout(r,3500))]).then(()=>{show(5);window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg),"_blank")})};
 // demo for screenshots
 const q=new URLSearchParams(location.search);if(q.get("demo")){sel.svc=new Set([0,2]);sel.ton=0;sel.day=2;sel.time="13:00";
  document.querySelectorAll(".c")[0].classList.add("sel");document.querySelectorAll(".c")[2].classList.add("sel");document.querySelectorAll(".s")[0].classList.add("sel");document.querySelectorAll(".d")[2].classList.add("sel");document.querySelectorAll(".t")[2].classList.add("sel");$("nm").value="Leyla"}
