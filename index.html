@@ -66,7 +66,7 @@ const tm=t=>{const[a,b]=t.split(":");return +a*60+ +b};
 const need=()=>Math.max(60,[...sel.svc].reduce((a,i)=>a+MIN[i],0));
 const taken=t=>{if(sel.day==null)return false;const dt=isoD(days[sel.day]),a=tm(t),b=a+need();return busy.some(x=>String(x.date).slice(0,10)===dt&&tm(String(x.time).slice(0,5))<b&&a<tm(String(x.time).slice(0,5))+(+x.min||60))};
 function renderTimes(){$("times").innerHTML=SLOTS.map(t=>{const b=taken(t);return `<div class="t${b?" busy":""}${!b&&sel.time===t?" sel":""}">${t}${b?"<small>dolu</small>":""}</div>`}).join("");if(sel.time&&taken(sel.time)){sel.time=null}}
-async function loadBusy(){try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);const r=await(await fetch(API+"?busy=1",{signal:ac.signal,cache:"no-store"})).json();if(r.busy){busy=r.busy;renderTimes();if(typeof st!=="undefined")show(st)}}catch(e){}}
+async function loadBusy(){try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);const r=await(await fetch(API+"?busy=1",{signal:ac.signal,cache:"no-store"})).json();if(r.busy){busy=r.busy;renderTimes();if(st==3)$("nx").disabled=(sel.day==null||!sel.time)}}catch(e){}}
 renderTimes();loadBusy();setInterval(loadBusy,20000);
 const total=()=>[...sel.svc].reduce((a,i)=>a+SVC[i][2],0);
 function show(n){st=n;document.querySelectorAll(".step").forEach((e,i)=>e.classList.toggle("show",i+1==n));
