@@ -22,7 +22,7 @@ h2{font:700 22px Georgia,serif;margin:10px 0 4px}.sub{font-size:13px;color:#8a5a
 .s i{width:18px;height:32px;border-radius:50% 50% 46% 46%/70% 70% 30% 30%;box-shadow:inset -2px -3px 5px #0003}
 .days{display:flex;gap:8px;overflow:auto;padding-bottom:6px;scrollbar-width:none}.d{flex:none;width:62px;text-align:center;background:#fff;border-radius:16px;padding:10px 0;border:2px solid transparent;box-shadow:0 4px 14px #e0608f1f;cursor:pointer}
 .d b{display:block;font-size:20px}.d small{font-size:11px;color:#8a5a6c}.d.sel{background:var(--p);color:#fff}.d.sel small{color:#ffe}
-.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.t{background:#fff;border-radius:14px;padding:11px 0;text-align:center;font-weight:600;border:2px solid transparent;box-shadow:0 3px 10px #e0608f1a;cursor:pointer}.t.sel{background:var(--p);color:#fff}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.t{background:#fff;border-radius:14px;padding:11px 0;text-align:center;font-weight:600;border:2px solid transparent;box-shadow:0 3px 10px #e0608f1a;cursor:pointer}.t.sel{background:var(--p);color:#fff}.t.busy{background:#eee;color:#aaa;text-decoration:line-through;box-shadow:none;cursor:not-allowed}.t.busy small{display:block;font-size:10px;text-decoration:none;color:#b3174f}
 input{width:100%;padding:15px 16px;border-radius:16px;border:2px solid #f2cfdb;font-size:16px;background:#fff;margin-bottom:10px;outline:none}input:focus{border-color:var(--p)}
 .sum{background:linear-gradient(135deg,#fff,#ffe6ee);border-radius:20px;padding:16px;margin-top:8px;box-shadow:0 6px 18px #e0608f33;font-size:14px;line-height:1.7}.sum b{color:var(--pd)}.sum .tot{font:700 22px Georgia;color:var(--pd);margin-top:6px}
 .foot{position:fixed;bottom:0;width:100%;max-width:430px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#fff5f800,#fff5f8 35%);display:flex;gap:10px}
@@ -60,7 +60,14 @@ $("svc").innerHTML=SVC.map((s,i)=>`<div class=c data-i=${i}><div><b>${s[0]}</b><
 $("sw").innerHTML=TON.map((t,i)=>`<div class=s data-i=${i}><b>${t[0]}</b><div>${t[1].map(c=>`<i style="background:linear-gradient(150deg,#fff9,${c} 35%,${c})"></i>`).join("")}</div></div>`).join("");
 const days=[];for(let i=1;i<=8;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d)}
 $("days").innerHTML=days.map((d,i)=>`<div class=d data-i=${i}><small>${WD[(d.getDay()+6)%7]}</small><b>${d.getDate()}</b><small>${AZM[d.getMonth()]}</small></div>`).join("");
-$("times").innerHTML=["10:00","11:30","13:00","14:30","16:00","17:30"].map(t=>`<div class=t>${t}</div>`).join("");
+const SLOTS=["10:00","11:30","13:00","14:30","16:00","17:30"];let busy=[];
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const tm=t=>{const[a,b]=t.split(":");return +a*60+ +b};
+const need=()=>Math.max(60,[...sel.svc].reduce((a,i)=>a+MIN[i],0));
+const taken=t=>{if(sel.day==null)return false;const dt=isoD(days[sel.day]),a=tm(t),b=a+need();return busy.some(x=>String(x.date).slice(0,10)===dt&&tm(String(x.time).slice(0,5))<b&&a<tm(String(x.time).slice(0,5))+(+x.min||60))};
+function renderTimes(){$("times").innerHTML=SLOTS.map(t=>{const b=taken(t);return `<div class="t${b?" busy":""}${!b&&sel.time===t?" sel":""}">${t}${b?"<small>dolu</small>":""}</div>`}).join("");if(sel.time&&taken(sel.time)){sel.time=null}}
+async function loadBusy(){try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);const r=await(await fetch(API+"?busy=1",{signal:ac.signal,cache:"no-store"})).json();if(r.busy){busy=r.busy;renderTimes();if(typeof st!=="undefined")show(st)}}catch(e){}}
+renderTimes();loadBusy();setInterval(loadBusy,20000);
 const total=()=>[...sel.svc].reduce((a,i)=>a+SVC[i][2],0);
 function show(n){st=n;document.querySelectorAll(".step").forEach((e,i)=>e.classList.toggle("show",i+1==n));
  document.querySelectorAll(".bar i").forEach((e,i)=>e.classList.toggle("on",i<Math.min(n,4)));
@@ -70,14 +77,14 @@ function show(n){st=n;document.querySelectorAll(".step").forEach((e,i)=>e.classL
  if(n==4)sum();window.scrollTo({top:240,behavior:"smooth"})}
 function sum(){const dd=days[sel.day];$("sum").innerHTML=`<b>Seçdiyin:</b> ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}<br><b>Ton:</b> ${TON[sel.ton][0]}<br><b>Vaxt:</b> ${dd.getDate()} ${AZF[dd.getMonth()]}, ${sel.time}<div class=tot>${total()} AZN</div><small>Son qiymət dizayna görə təsdiqlənir</small>`}
 function hearts(){for(let i=0;i<14;i++){const h=document.createElement("div");h.className="heart";h.textContent=["💗","✨","💅","🌸"][i%4];h.style.left=(10+Math.random()*80)+"%";h.style.bottom="70px";h.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(h);setTimeout(()=>h.remove(),2200)}}
-document.addEventListener("click",e=>{const c=e.target.closest(".c,.s,.d,.t");if(!c)return;
- if(c.classList.contains("c")){const i=+c.dataset.i;sel.svc.has(i)?sel.svc.delete(i):sel.svc.add(i);c.classList.toggle("sel")}
+document.addEventListener("click",e=>{const c=e.target.closest(".c,.s,.d,.t");if(!c)return;if(c.classList.contains("busy")){alert("Bu vaxta artıq müştəri var. Başqa vaxt seçin 💗");return}
+ if(c.classList.contains("c")){const i=+c.dataset.i;sel.svc.has(i)?sel.svc.delete(i):sel.svc.add(i);c.classList.toggle("sel");renderTimes()}
  else if(c.classList.contains("s")){document.querySelectorAll(".s").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel.ton=+c.dataset.i}
- else if(c.classList.contains("d")){document.querySelectorAll(".d").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel.day=+c.dataset.i}
- else{document.querySelectorAll(".t").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel.time=c.textContent}
+ else if(c.classList.contains("d")){document.querySelectorAll(".d").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel.day=+c.dataset.i;renderTimes()}
+ else{document.querySelectorAll(".t").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel.time=c.childNodes[0].textContent}
  show(st)});
 $("bk").onclick=()=>show(st-1);
-$("nx").onclick=()=>{if(st<4)return show(st+1);
+$("nx").onclick=async()=>{if(st<4)return show(st+1);await loadBusy();if(!sel.time){alert("Bu vaxt artıq tutulub. Başqa vaxt seçin 💗");return show(3)}
  const dd=days[sel.day];const nm=$("nm").value.trim()||"Müştəri";
  const msg=`Salam Aysun! Yazılmaq istəyirəm 💅\nAd: ${nm}\nXidmət: ${[...sel.svc].map(i=>SVC[i][0]).join(", ")}\nTon: ${TON[sel.ton][0]}\nVaxt: ${dd.getDate()} ${AZF[dd.getMonth()]}, ${sel.time}\nQiymət: ${total()} AZN`;
  const iso=dd.getFullYear()+"-"+String(dd.getMonth()+1).padStart(2,"0")+"-"+String(dd.getDate()).padStart(2,"0");
